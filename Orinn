@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>oRIIN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-start: #0f0c29;
+            --bg-gradient-mid: #302b63;
+            --bg-gradient-end: #24243e;
+            --primary-accent: #8b5cf6;
+            --primary-accent-hover: #7c3aed;
+            --text-primary: #e0e7ff;
+            --text-secondary: #c7d2fe;
+            --text-highlight: #a78bfa;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+            color: var(--text-primary);
+            overflow-y: scroll;
+        }
+        
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 10px var(--primary-accent), 0 0 20px var(--primary-accent);
+        }
+
+        .card {
+            background: var(--card-bg);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary-accent);
+            transform: translateY(-5px);
+        }
+        
+        .btn {
+            background-color: var(--primary-accent);
+            color: white;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            box-shadow: 0 0 15px 0 var(--primary-accent);
+        }
+        .btn:hover {
+            background-color: var(--primary-accent-hover);
+            box-shadow: 0 0 25px 0 var(--primary-accent);
+        }
+        .btn:disabled {
+            background-color: rgba(55, 65, 81, 0.5);
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        textarea, input[type="text"], select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        select {
+             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a78bfa' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+        textarea:focus, input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+        textarea {
+             resize: vertical;
+        }
+        
+        .output-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 100px;
+            white-space: pre-wrap;
+            font-family: 'Poppins', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+        }
+
+        #error-message, #chord-modal {
+            position: fixed;
+            z-index: 100;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        #error-message {
+            top: 1rem;
+            right: 1rem;
+            background-color: #f43f5e;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateX(120%);
+        }
+        #error-message.show {
+            transform: translateX(0);
+        }
+
+        #chord-modal {
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #chord-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .fade-in {
+            animation: fadeInAnimation 1s ease-in-out forwards;
+        }
+        
+        @keyframes fadeInAnimation {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .theme-button {
+            border: 2px solid var(--card-border);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-button:hover, .theme-button.active {
+            border-color: var(--primary-accent);
+            transform: scale(1.05);
+        }
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 50px;
+            height: 50px;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border-radius: 0.5rem;
+            border: 2px solid var(--card-border);
+        }
+        input[type="color"]::-moz-color-swatch {
+            border-radius: 0.5rem;
+            border: 2px solid var(--card-border);
+        }
+        #album-art-container {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #album-art-image {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.5rem;
+        }
+        .piano-key {
+            stroke: #333;
+            stroke-width: 1;
+        }
+        .white-key { fill: #fff; }
+        .black-key { fill: #222; }
+        .highlighted-key { fill: var(--primary-accent); }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+    <div class="max-w-6xl mx-auto space-y-8 fade-in">
+        <!-- Header -->
+        <header class="text-center flex flex-col items-center">
+             <svg class="w-24 h-24 mb-2" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 75C20 60 30 50 40 50C50 50 60 40 60 25" stroke="url(#paint0_linear_101_2)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M80 25C80 40 70 50 60 50C50 50 40 60 40 75" stroke="url(#paint1_linear_101_2)" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="40" cy="75" r="5" fill="var(--primary-accent)"/>
+                <circle cx="60" cy="25" r="5" fill="var(--primary-accent)"/>
+                <defs>
+                <linearGradient id="paint0_linear_101_2" x1="20" y1="75" x2="60" y2="25" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#C7D2FE"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+                </linearGradient>
+                <linearGradient id="paint1_linear_101_2" x1="80" y1="25" x2="40" y2="75" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#C7D2FE"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+                </linearGradient>
+                </defs>
+            </svg>
+            <h1 class="text-5xl font-bold tracking-tight text-white sm:text-6xl main-title">oRIIN</h1>
+            <p class="mt-4 text-lg" style="color: var(--text-highlight);">
+                AI-Powered Music & Lyric Generation
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Left Column: Input and Lyrics -->
+            <div class="space-y-6">
+                <div class="card">
+                    <h2 class="text-2xl font-semibold mb-4" style="color: var(--text-highlight);">1. Generate Your Song</h2>
+                    <div class="space-y-4">
+                        <textarea id="song-topic" class="w-full h-24" placeholder="A lonely astronaut watching Earth from afar..."></textarea>
+                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="genre-select" class="block text-sm font-medium mb-1" style="color: var(--text-secondary);">Genre</label>
+                                <select id="genre-select" class="w-full">
+                                    <option>Afrobeat</option>
+                                    <option>Hip-Hop</option>
+                                    <option>Pop</option>
+                                    <option>Rock</option>
+                                    <option>Folk</option>
+                                    <option>R&B</option>
+                                    <option>Electronic</option>
+                                    <option>Country</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="mood-select" class="block text-sm font-medium mb-1" style="color: var(--text-secondary);">Mood</label>
+                                <select id="mood-select" class="w-full">
+                                    <option>Energetic</option>
+                                    <option>Reflective</option>
+                                    <option>Happy</option>
+                                    <option>Sad</option>
+                                    <option>Romantic</option>
+                                    <option>Angry</option>
+                                    <option>Calm</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                               <label for="style-input" class="block text-sm font-medium mb-1" style="color: var(--text-secondary);">In the Style Of (Optional)</label>
+                               <input type="text" id="style-input" class="w-full" placeholder="e.g., Burna Boy, Taylor Swift">
+                            </div>
+                             <div>
+                                <label for="structure-select" class="block text-sm font-medium mb-1" style="color: var(--text-secondary);">Song Structure</label>
+                                <select id="structure-select" class="w-full">
+                                    <option>Verse-Chorus-Verse-Chorus</option>
+                                    <option>Verse-Chorus-Verse-Chorus-Bridge-Chorus</option>
+                                    <option>Verse-PreChorus-Chorus-Verse-PreChorus-Chorus</option>
+                                    <option>AI Decides (Default)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="generate-btn" class="btn w-full !mt-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                            <span id="btn-text">Generate Music</span>
+                            <span id="btn-loader" class="loader hidden ml-2"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+                        <h2 class="text-xl font-semibold" style="color: var(--text-highlight);">Lyrics</h2>
+                        <div class="flex gap-2">
+                            <button id="write-bridge-btn" class="btn text-sm py-1 px-3" disabled>✨ Write a Bridge</button>
+                            <button id="suggest-title-btn" class="btn text-sm py-1 px-3" disabled>
+                               <span id="suggest-title-btn-text">✨ Suggest Title</span>
+                               <span id="suggest-title-loader" class="loader hidden ml-2"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="title-suggestions-output" class="output-box text-sm mb-3 hidden"></div>
+                    <div id="lyrics-output" class="output-box h-72 overflow-y-auto">
+                        <span class="text-gray-400">Your generated lyrics will appear here...</span>
+                    </div>
+                </div>
+                 <div class="card">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">Rhyme Finder</h2>
+                     <div class="flex gap-2">
+                        <input type="text" id="rhyme-input" class="w-full" placeholder="Enter a word...">
+                        <button id="rhyme-btn" class="btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M18 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2z"></path><path d="M18 9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2z"></path></svg>
+                            <span id="rhyme-btn-text">Find</span>
+                        </button>
+                     </div>
+                     <div id="rhyme-output" class="output-box mt-3 text-sm hidden"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Chords and Musical Tools -->
+            <div class="space-y-6">
+                 <div class="card">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">Customize Theme</h2>
+                    <div class="flex justify-around items-center">
+                        <button id="theme-deep-space" class="theme-button active" title="Deep Space">
+                            <div class="w-10 h-10 rounded-md" style="background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);"></div>
+                        </button>
+                        <button id="theme-solar-flare" class="theme-button" title="Solar Flare">
+                             <div class="w-10 h-10 rounded-md" style="background: linear-gradient(135deg, #FF4E50, #F9D423);"></div>
+                        </button>
+                        <button id="theme-oceanic" class="theme-button" title="Oceanic">
+                             <div class="w-10 h-10 rounded-md" style="background: linear-gradient(135deg, #1A2980, #26D0CE);"></div>
+                        </button>
+                        <input type="color" id="color-picker" value="#8b5cf6" title="Custom Accent Color">
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">Tempo (BPM)</h2>
+                    <div id="tempo-output" class="output-box text-center text-4xl font-bold flex items-center justify-center">
+                       <span class="text-gray-400 text-lg font-normal">BPM will appear here...</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">Chord Progression</h2>
+                    <div id="chords-output-text" class="output-box text-center font-bold text-2xl mb-4 flex items-center justify-center">
+                       <span class="text-gray-400 text-lg font-normal">Chords will appear here...</span>
+                    </div>
+                    <button id="analyze-chords-btn" class="btn w-full" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M19 14.82a1 1 0 0 1-1.45.89L14 13.5v-1.48l1.45-1.12A1 1 0 0 1 17 11.8v3.02ZM12 12.46a1 1 0 0 1-1.45.89L7 11.2v-1.47l1.45-1.12A1 1 0 0 1 10 9.5v3.01ZM20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"></path><path d="M12 2v20"></path></svg>
+                        <span id="analyze-chords-btn-text">🎹 Analyze Chords</span>
+                    </button>
+                </div>
+                
+                 <div class="card">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">✨ Creative Studio</h2>
+                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                        <button id="analyze-lyrics-btn" class="btn w-full text-sm" disabled>Analyze Lyrics</button>
+                        <button id="suggest-melody-btn" class="btn w-full text-sm" disabled>Suggest Melody</button>
+                        <button id="hum-melody-btn" class="btn w-full text-sm" disabled>Hum Melody</button>
+                        <button id="album-art-btn" class="btn w-full text-sm" disabled>Generate Album Art</button>
+                    </div>
+                    <div id="coach-output" class="output-box">
+                       <div id="album-art-container">
+                           <span class="text-gray-400">Get feedback & ideas here...</span>
+                       </div>
+                    </div>
+                </div>
+                 <div id="export-card" class="card hidden">
+                    <h2 class="text-xl font-semibold mb-3" style="color: var(--text-highlight);">Export Song</h2>
+                    <div class="flex gap-4">
+                        <button id="export-lyrics-btn" class="btn w-full">Export Lyrics (.txt)</button>
+                        <button id="export-sheet-btn" class="btn w-full">Export Song Sheet (.txt)</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Error Message Toast -->
+    <div id="error-message"></div>
+    
+    <!-- Chord Analyzer Modal -->
+    <div id="chord-modal" class="hidden">
+        <div class="card w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold" style="color: var(--text-highlight);">Chord Analyzer</h3>
+                <button id="close-chord-modal" class="text-2xl">&times;</button>
+            </div>
+            <div id="chord-analysis-container" class="space-y-6">
+                <!-- Chord analysis will be injected here -->
+            </div>
+        </div>
+    </div>
+
+
+    <audio id="tts-audio-player" class="hidden"></audio>
+
+    <script>
+        window.addEventListener('load', () => {
+            // --- DOM Elements ---
+            const generateBtn = document.getElementById('generate-btn');
+            const songTopic = document.getElementById('song-topic');
+            const genreSelect = document.getElementById('genre-select');
+            const moodSelect = document.getElementById('mood-select');
+            const styleInput = document.getElementById('style-input');
+            const structureSelect = document.getElementById('structure-select');
+            const lyricsOutput = document.getElementById('lyrics-output');
+            const chordsOutputText = document.getElementById('chords-output-text');
+            const analyzeChordsBtn = document.getElementById('analyze-chords-btn');
+            const tempoOutput = document.getElementById('tempo-output');
+            const suggestTitleBtn = document.getElementById('suggest-title-btn');
+            const writeBridgeBtn = document.getElementById('write-bridge-btn');
+            const titleSuggestionsOutput = document.getElementById('title-suggestions-output');
+            const rhymeInput = document.getElementById('rhyme-input');
+            const rhymeBtn = document.getElementById('rhyme-btn');
+            const rhymeOutput = document.getElementById('rhyme-output');
+            const exportCard = document.getElementById('export-card');
+            const exportLyricsBtn = document.getElementById('export-lyrics-btn');
+            const exportSheetBtn = document.getElementById('export-sheet-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnLoader = document.getElementById('btn-loader');
+            const suggestTitleBtnText = document.getElementById('suggest-title-btn-text');
+            const suggestTitleLoader = document.getElementById('suggest-title-loader');
+            const rhymeBtnText = document.getElementById('rhyme-btn-text');
+            const errorMessage = document.getElementById('error-message');
+            const coachOutput = document.getElementById('coach-output');
+            const albumArtContainer = document.getElementById('album-art-container');
+            const analyzeLyricsBtn = document.getElementById('analyze-lyrics-btn');
+            const suggestMelodyBtn = document.getElementById('suggest-melody-btn');
+            const albumArtBtn = document.getElementById('album-art-btn');
+            const humMelodyBtn = document.getElementById('hum-melody-btn');
+            const ttsAudioPlayer = document.getElementById('tts-audio-player');
+            const themeDeepSpaceBtn = document.getElementById('theme-deep-space');
+            const themeSolarFlareBtn = document.getElementById('theme-solar-flare');
+            const themeOceanicBtn = document.getElementById('theme-oceanic');
+            const colorPicker = document.getElementById('color-picker');
+            const themeButtons = document.querySelectorAll('.theme-button');
+            const chordModal = document.getElementById('chord-modal');
+            const closeChordModal = document.getElementById('close-chord-modal');
+            const chordAnalysisContainer = document.getElementById('chord-analysis-container');
+
+            // --- State Variables ---
+            let currentLyrics = "", currentChords = "", currentTempo = "", currentTitle = "Untitled Song";
+
+            // --- API Configuration ---
+            const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+            const TTS_MODEL_NAME = "gemini-2.5-flash-preview-tts";
+            const IMAGE_MODEL_NAME = "imagen-3.0-generate-002";
+            const API_KEY = ""; // User must add their key here.
+
+            // --- Theming ---
+            const themes = {
+                'deep-space': { '--bg-gradient-start': '#0f0c29', '--bg-gradient-mid': '#302b63', '--bg-gradient-end': '#24243e', '--primary-accent': '#8b5cf6', '--primary-accent-hover': '#7c3aed', '--text-highlight': '#a78bfa' },
+                'solar-flare': { '--bg-gradient-start': '#212121', '--bg-gradient-mid': '#42241a', '--bg-gradient-end': '#1a1a1a', '--primary-accent': '#FF4E50', '--primary-accent-hover': '#f03a3d', '--text-highlight': '#F9D423' },
+                'oceanic': { '--bg-gradient-start': '#000428', '--bg-gradient-mid': '#004e92', '--bg-gradient-end': '#1A2980', '--primary-accent': '#26D0CE', '--primary-accent-hover': '#21b9b7', '--text-highlight': '#00C9FF' }
+            };
+
+            function applyTheme(themeName) {
+                const theme = themes[themeName];
+                Object.keys(theme).forEach(key => document.documentElement.style.setProperty(key, theme[key]));
+                colorPicker.value = theme['--primary-accent'];
+                themeButtons.forEach(btn => btn.classList.remove('active'));
+                if (document.getElementById(`theme-${themeName}`)) {
+                    document.getElementById(`theme-${themeName}`).classList.add('active');
+                }
+            }
+            
+            function applyCustomColor(color) {
+                document.documentElement.style.setProperty('--primary-accent', color);
+                document.documentElement.style.setProperty('--primary-accent-hover', color);
+                document.documentElement.style.setProperty('--text-highlight', color);
+                themeButtons.forEach(btn => btn.classList.remove('active'));
+            }
+
+            themeDeepSpaceBtn.addEventListener('click', () => applyTheme('deep-space'));
+            themeSolarFlareBtn.addEventListener('click', () => applyTheme('solar-flare'));
+            themeOceanicBtn.addEventListener('click', () => applyTheme('oceanic'));
+            colorPicker.addEventListener('input', (e) => applyCustomColor(e.target.value));
+
+            // --- UI Functions ---
+            function showError(message = "An error occurred. Please try again.") {
+                errorMessage.textContent = message;
+                errorMessage.classList.add('show');
+                setTimeout(() => { errorMessage.classList.remove('show'); }, 4000);
+            }
+
+            function setUIMode(isLoading) {
+                generateBtn.disabled = isLoading;
+                btnLoader.classList.toggle('hidden', !isLoading);
+                btnText.parentElement.querySelector('svg').classList.toggle('hidden', isLoading);
+                btnText.textContent = isLoading ? "Generating..." : "Generate Music";
+            }
+            
+            function resetOutputs() {
+                lyricsOutput.innerHTML = '<span class="text-gray-400">Your generated lyrics will appear here...</span>';
+                chordsOutputText.innerHTML = '<span class="text-gray-400 text-lg font-normal">Chords will appear here...</span>';
+                tempoOutput.innerHTML = '<span class="text-gray-400 text-lg font-normal">BPM will appear here...</span>';
+                coachOutput.innerHTML = '<div id="album-art-container"><span class="text-gray-400">Get feedback & ideas here...</span></div>';
+                suggestTitleBtn.disabled = true;
+                writeBridgeBtn.disabled = true;
+                analyzeChordsBtn.disabled = true;
+                titleSuggestionsOutput.classList.add('hidden');
+                titleSuggestionsOutput.textContent = '';
+                if (exportCard) exportCard.classList.add('hidden');
+                analyzeLyricsBtn.disabled = true;
+                suggestMelodyBtn.disabled = true;
+                albumArtBtn.disabled = true;
+                humMelodyBtn.disabled = true;
+            }
+
+            async function makeApiCall(model, prompt, isAudio = false, isImage = false) {
+                let response;
+                let delay = 1000;
+                let apiUrl, payload;
+
+                if (isImage) {
+                    apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${API_KEY}`;
+                    payload = { instances: [{ prompt: prompt }], parameters: { "sampleCount": 1 } };
+                } else {
+                    apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+                    payload = { contents: [{ parts: [{ text: prompt }] }] };
+                    if (isAudio) payload.generationConfig = { responseModalities: ["AUDIO"] };
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    try {
+                        response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                        if (response.status === 429) { await new Promise(resolve => setTimeout(resolve, delay)); delay *= 2; continue; }
+                        if (response.ok) break;
+                    } catch (error) {
+                        console.error("Network or fetch error:", error);
+                        if (i === 4) throw error;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    const errorBody = await response.text();
+                    console.error("API Error Response:", errorBody);
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (isImage) {
+                    if (result.predictions && result.predictions[0]?.bytesBase64Encoded) {
+                        return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    }
+                } else {
+                    const candidate = result.candidates?.[0];
+                    if (isAudio) {
+                        const audioPart = candidate?.content?.parts?.find(p => p.inlineData);
+                        if (audioPart) return audioPart.inlineData;
+                    } else {
+                        if (candidate?.content?.parts?.[0]?.text) return candidate.content.parts[0].text;
+                    }
+                }
+                console.error("Unexpected API response structure:", result);
+                throw new Error("Invalid response structure from API.");
+            }
+
+            function base64ToArrayBuffer(base64) {
+                const binaryString = atob(base64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+                return bytes.buffer;
+            }
+
+            function pcmToWav(pcmData, sampleRate) {
+                const pcm16 = new Int16Array(pcmData);
+                const header = new ArrayBuffer(44);
+                const view = new DataView(header);
+                const dataSize = pcm16.length * 2;
+                view.setUint32(0, 0x52494646, false); // "RIFF"
+                view.setUint32(4, 36 + dataSize, true);
+                view.setUint32(8, 0x57415645, false); // "WAVE"
+                view.setUint32(12, 0x666d7420, false); // "fmt "
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true); // numChannels
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true); // byteRate
+                view.setUint16(32, 2, true); // blockAlign
+                view.setUint16(34, 16, true); // bitsPerSample
+                view.setUint32(36, 0x64617461, false); // "data"
+                view.setUint32(40, dataSize, true);
+                return new Blob([view, pcm16], { type: 'audio/wav' });
+            }
+
+            // --- Chord Analyzer Logic ---
+            const chordData = {
+                'C': ['C', 'E', 'G'], 'Cm': ['C', 'D#', 'G'], 
+                'C#': ['C#', 'F', 'G#'], 'C#m': ['C#', 'E', 'G#'], 'Db': ['C#', 'F', 'G#'], 'Dbm': ['C#', 'E', 'G#'],
+                'D': ['D', 'F#', 'A'], 'Dm': ['D', 'F', 'A'],
+                'D#': ['D#', 'G', 'A#'], 'D#m': ['D#', 'F#', 'A#'], 'Eb': ['D#', 'G', 'A#'], 'Ebm': ['D#', 'F#', 'A#'],
+                'E': ['E', 'G#', 'B'], 'Em': ['E', 'G', 'B'],
+                'F': ['F', 'A', 'C'], 'Fm': ['F', 'G#', 'C'],
+                'F#': ['F#', 'A#', 'C#'], 'F#m': ['F#', 'A', 'C#'], 'Gb': ['F#', 'A#', 'C#'], 'Gbm': ['F#', 'A', 'C#'],
+                'G': ['G', 'B', 'D'], 'Gm': ['G', 'A#', 'D'],
+                'G#': ['G#', 'C', 'D#'], 'G#m': ['G#', 'B', 'D#'], 'Ab': ['G#', 'C', 'D#'], 'Abm': ['G#', 'B', 'D#'],
+                'A': ['A', 'C#', 'E'], 'Am': ['A', 'C', 'E'],
+                'A#': ['A#', 'D', 'F'], 'A#m': ['A#', 'C#', 'F'], 'Bb': ['A#', 'D', 'F'], 'Bbm': ['A#', 'C#', 'F'],
+                'B': ['B', 'D#', 'F#'], 'Bm': ['B', 'D', 'F#'],
+            };
+            
+            function createPianoSVG(highlightNotes = []) {
+                let svg = `<svg viewBox="0 0 210 80" class="w-full h-auto">`;
+                const whiteKeyWidth = 30;
+                const blackKeyWidth = 18;
+                const blackKeyHeight = 50;
+
+                // White keys
+                ['C', 'D', 'E', 'F', 'G', 'A', 'B'].forEach((note, i) => {
+                    const isHighlighted = highlightNotes.includes(note);
+                    svg += `<rect x="${i * whiteKeyWidth}" y="0" width="${whiteKeyWidth}" height="80" class="piano-key ${isHighlighted ? 'highlighted-key' : 'white-key'}" />`;
+                });
+                
+                // Black keys
+                const blackKeyPositions = [21, 51, 111, 141, 171];
+                ['C#', 'D#', 'F#', 'G#', 'A#'].forEach((note, i) => {
+                     const isHighlighted = highlightNotes.includes(note);
+                     svg += `<rect x="${blackKeyPositions[i]}" y="0" width="${blackKeyWidth}" height="${blackKeyHeight}" class="piano-key ${isHighlighted ? 'highlighted-key' : 'black-key'}" />`;
+                });
+
+                svg += `</svg>`;
+                return svg;
+            }
+            
+            analyzeChordsBtn.addEventListener('click', () => {
+                if (!currentChords) {
+                    showError("Please generate a song first!");
+                    return;
+                }
+                
+                chordAnalysisContainer.innerHTML = ''; // Clear previous
+                const chords = currentChords.split('|').map(c => c.trim()).filter(c => c);
+                
+                chords.forEach(chordName => {
+                    const notes = chordData[chordName];
+                    const chordDiv = document.createElement('div');
+                    chordDiv.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4 items-center border-b border-gray-700 pb-4 last:border-b-0';
+                    
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'sm:col-span-1';
+                    const nameEl = document.createElement('h4');
+                    nameEl.className = 'text-2xl font-bold';
+                    nameEl.style.color = 'var(--primary-accent)';
+                    nameEl.textContent = chordName;
+                    const notesEl = document.createElement('p');
+                    notesEl.className = 'text-lg';
+                    notesEl.textContent = notes ? notes.join(' - ') : 'Notes not found';
+                    infoDiv.appendChild(nameEl);
+                    infoDiv.appendChild(notesEl);
+
+                    const pianoDiv = document.createElement('div');
+                    pianoDiv.className = 'sm:col-span-2';
+                    pianoDiv.innerHTML = createPianoSVG(notes);
+
+                    chordDiv.appendChild(infoDiv);
+                    chordDiv.appendChild(pianoDiv);
+                    chordAnalysisContainer.appendChild(chordDiv);
+                });
+                
+                chordModal.classList.remove('hidden');
+                chordModal.classList.add('show');
+            });
+            
+            closeChordModal.addEventListener('click', () => {
+                chordModal.classList.remove('show');
+                chordModal.classList.add('hidden');
+            });
+
+            generateBtn.addEventListener('click', async () => {
+                const topic = songTopic.value.trim();
+                if (!topic) {
+                    showError("Please enter a topic for your song.");
+                    return;
+                }
+                setUIMode(true);
+                resetOutputs();
+                
+                try {
+                    const genre = genreSelect.value;
+                    const mood = moodSelect.value;
+                    const style = styleInput.value.trim();
+                    const structure = structureSelect.value;
+                    
+                    let lyricsPrompt = `You are a professional songwriter. Write a complete song about: "${topic}". The song should be in the ${genre} genre with a ${mood} mood.`;
+                    if (style) lyricsPrompt += ` Emulate the lyrical and thematic style of ${style}.`;
+                    if (structure !== 'AI Decides (Default)') lyricsPrompt += ` The song must follow this exact structure: ${structure}.`;
+                    else lyricsPrompt += ` The lyrics should have a clear, conventional song structure (e.g., verses, choruses).`;
+                    
+                    const generatedLyrics = await makeApiCall(MODEL_NAME, lyricsPrompt);
+                    
+                    if (generatedLyrics) {
+                        currentLyrics = generatedLyrics;
+                        lyricsOutput.textContent = generatedLyrics;
+                        
+                        let basePromptInfo = `Based on these ${genre} lyrics with a ${mood} mood`;
+                        if(style) basePromptInfo += ` in the style of ${style}`;
+                        
+                        const chordPrompt = `${basePromptInfo}, suggest a simple 4-chord progression. ONLY return the chords separated by pipe characters, like "Am | G | C | F". Do not add any other text. Lyrics:\n\n${generatedLyrics}`;
+                        const tempoPrompt = `${basePromptInfo}, suggest a tempo in BPM. Return ONLY the number, like "120". Lyrics:\n\n${generatedLyrics}`;
+                        
+                        const [chords, tempo] = await Promise.all([
+                            makeApiCall(MODEL_NAME, chordPrompt),
+                            makeApiCall(MODEL_NAME, tempoPrompt)
+                        ]);
+
+                        currentChords = chords ? chords.replace(/.*:/, '').trim() : "C | G | Am | F";
+                        currentTempo = tempo ? tempo.replace(/\D/g, '') : "120";
+                        if (!currentTempo) currentTempo = '120';
+                        if (currentChords.split('|').length < 2) currentChords = "C | G | Am | F";
+
+                        chordsOutputText.textContent = currentChords;
+                        tempoOutput.textContent = currentTempo;
+                        
+                        suggestTitleBtn.disabled = false;
+                        writeBridgeBtn.disabled = false;
+                        analyzeChordsBtn.disabled = false;
+                        if(exportCard) exportCard.classList.remove('hidden');
+                        analyzeLyricsBtn.disabled = false;
+                        suggestMelodyBtn.disabled = false;
+                        albumArtBtn.disabled = false;
+                        humMelodyBtn.disabled = false;
+                        
+                        currentTitle = `Song about ${topic}`;
+                    } else {
+                        lyricsOutput.innerHTML = '<span class="text-red-400">Failed to generate lyrics.</span>';
+                    }
+                } catch (error) {
+                    showError("A critical error occurred. Please try again later.");
+                    console.error(error);
+                } finally {
+                    setUIMode(false);
+                }
+            });
+            
+            humMelodyBtn.addEventListener('click', async () => {
+                if (!currentLyrics || !currentChords) return;
+                const originalText = humMelodyBtn.textContent;
+                humMelodyBtn.disabled = true;
+                humMelodyBtn.textContent = 'Humming...';
+                try {
+                    const prompt = `You are a songwriter creating a melodic guide. The song has the following chord progression: ${currentChords}. Create a vocal guide for the lyrics below by humming a simple, catchy melody that fits these chords. Instead of speaking the words, use syllables like "la", "da", or "ooh" to trace the melodic contour. The performance must have clear, musical pitch variations that logically follow the harmony of the chords provided. Lyrics:\n\n${currentLyrics}`;
+                    const audioData = await makeApiCall(TTS_MODEL_NAME, prompt, true);
+
+                    if (audioData && audioData.data) {
+                        const sampleRateMatch = audioData.mimeType.match(/rate=(\d+)/);
+                        const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+                        
+                        const pcmData = base64ToArrayBuffer(audioData.data);
+                        const wavBlob = pcmToWav(pcmData, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        
+                        ttsAudioPlayer.src = audioUrl;
+                        ttsAudioPlayer.play();
+                    } else {
+                        showError("Could not generate melody audio.");
+                    }
+                } catch (e) {
+                    console.error("Error generating or playing melody audio:", e);
+                    showError("Failed to generate melody audio.");
+                } finally {
+                    humMelodyBtn.disabled = false;
+                    humMelodyBtn.textContent = originalText;
+                }
+            });
+
+            analyzeLyricsBtn.addEventListener('click', async () => {
+                if (!currentLyrics) return;
+                coachOutput.innerHTML = '<div id="album-art-container"><span class="text-gray-400">Analyzing lyrics...</span></div>';
+                const originalText = analyzeLyricsBtn.textContent;
+                analyzeLyricsBtn.textContent = '...';
+                analyzeLyricsBtn.disabled = true;
+                try {
+                     const prompt = `You are a helpful songwriting coach. Analyze the following lyrics. Provide constructive feedback on imagery, clichés, emotional impact, and narrative flow. Keep the feedback concise and encouraging. \n\nLyrics:\n${currentLyrics}`;
+                     const feedback = await makeApiCall(MODEL_NAME, prompt);
+                     coachOutput.textContent = feedback;
+                } catch(e) {
+                    showError("Could not get lyrical feedback.");
+                    coachOutput.textContent = 'Failed to get feedback.';
+                } finally {
+                    analyzeLyricsBtn.textContent = originalText;
+                    analyzeLyricsBtn.disabled = false;
+                }
+            });
+            
+            suggestMelodyBtn.addEventListener('click', async () => {
+                if (!currentLyrics || !currentChords) return;
+                coachOutput.innerHTML = '<div id="album-art-container"><span class="text-gray-400">Generating melody ideas...</span></div>';
+                const originalText = suggestMelodyBtn.textContent;
+                suggestMelodyBtn.textContent = '...';
+                suggestMelodyBtn.disabled = true;
+                try {
+                     const prompt = `You are a vocal melody coach. Based on the following lyrics and chord progression, describe a potential vocal melody for the chorus. Use descriptive terms like "climbs higher," "fast-paced rhythm," "long, held note," "breathy and low," etc. to guide the songwriter. \n\nChords: ${currentChords}\n\nLyrics:\n${currentLyrics}`;
+                     const melodyIdea = await makeApiCall(MODEL_NAME, prompt);
+                     coachOutput.textContent = melodyIdea;
+                } catch(e) {
+                    showError("Could not get melody ideas.");
+                    coachOutput.textContent = 'Failed to get ideas.';
+                } finally {
+                     suggestMelodyBtn.textContent = originalText;
+                     suggestMelodyBtn.disabled = false;
+                }
+            });
+
+            albumArtBtn.addEventListener('click', async () => {
+                if (!currentLyrics) return;
+                coachOutput.innerHTML = `<div id="album-art-container" class="w-full h-full flex items-center justify-center"><div class="loader"></div></div>`;
+                const originalText = albumArtBtn.textContent;
+                albumArtBtn.textContent = '...';
+                albumArtBtn.disabled = true;
+                try {
+                    const artPromptGen = `You are a creative director. Based on the following song details, write a short, highly descriptive visual prompt for an AI image generator to create album art. Focus on a single, powerful image. Describe the style (e.g., photorealistic, oil painting, retro comic), subject, colors, and lighting. Be concise. \n\nGenre: ${genreSelect.value}\nMood: ${moodSelect.value}\n\nLyrics:\n${currentLyrics}`;
+                    const imagePrompt = await makeApiCall(MODEL_NAME, artPromptGen);
+                    
+                    if (imagePrompt) {
+                        const imageUrl = await makeApiCall(IMAGE_MODEL_NAME, imagePrompt, false, true);
+                        coachOutput.innerHTML = `<div id="album-art-container"><img id="album-art-image" src="${imageUrl}" alt="AI-generated album art"></div>`;
+                    } else {
+                        throw new Error("Could not generate image prompt.");
+                    }
+                } catch(e) {
+                    showError("Could not generate album art.");
+                    coachOutput.innerHTML = '<div id="album-art-container"><span class="text-gray-400">Failed to generate art.</span></div>';
+                    console.error(e);
+                } finally {
+                     albumArtBtn.textContent = originalText;
+                     albumArtBtn.disabled = false;
+                }
+            });
+            
+            writeBridgeBtn.addEventListener('click', async () => {
+                if (!currentLyrics) return;
+                const originalText = writeBridgeBtn.textContent;
+                writeBridgeBtn.disabled = true;
+                writeBridgeBtn.textContent = 'Writing...';
+                lyricsOutput.textContent += '\n\nWriting a bridge...';
+                try {
+                     const prompt = `You are an expert songwriter continuing a song. The following lyrics have a clear verse-chorus structure. Your task is to write a fitting and creative bridge section that connects the song's themes and builds emotional tension before the final chorus. Do not repeat any of the existing lyrics. \n\nExisting Song:\n${currentLyrics}`;
+                     const bridge = await makeApiCall(MODEL_NAME, prompt);
+                     currentLyrics += `\n\n${bridge}`;
+                     lyricsOutput.textContent = currentLyrics;
+                } catch(e) {
+                    showError("Could not write a bridge.");
+                    lyricsOutput.textContent = currentLyrics; // revert
+                } finally {
+                    writeBridgeBtn.textContent = originalText;
+                    writeBridgeBtn.disabled = false;
+                }
+            });
+
+            rhymeBtn.addEventListener('click', async () => { 
+                const word = rhymeInput.value.trim();
+                if (!word) {
+                    showError("Please enter a word to find rhymes for.");
+                    return;
+                }
+                rhymeBtn.disabled = true;
+                rhymeBtnText.textContent = '...';
+                rhymeOutput.classList.remove('hidden');
+                rhymeOutput.textContent = 'Finding rhymes...';
+                try {
+                    const rhymePrompt = `Find 10 creative rhymes for the word: "${word}". Return them as a simple, comma-separated list.`;
+                    const rhymes = await makeApiCall(MODEL_NAME, rhymePrompt);
+                    if(rhymes) rhymeOutput.textContent = rhymes;
+                    else rhymeOutput.textContent = 'Could not find rhymes. Please try again.';
+                } catch (error) { showError(); } 
+                finally {
+                    rhymeBtn.disabled = false;
+                    rhymeBtnText.textContent = 'Find';
+                }
+            });
+
+            suggestTitleBtn.addEventListener('click', async () => {
+                if (!currentLyrics) {
+                    showError("Generate lyrics first before suggesting a title.");
+                    return;
+                }
+                suggestTitleBtn.disabled = true;
+                suggestTitleLoader.classList.remove('hidden');
+                suggestTitleBtnText.textContent = "Thinking...";
+                try {
+                    const titlePrompt = `Based on the following song lyrics, suggest 5 creative and fitting titles. Return them as a simple, comma-separated list. \n\nLyrics:\n${currentLyrics}`;
+                    const suggestions = await makeApiCall(MODEL_NAME, titlePrompt);
+                    if (suggestions) {
+                        const suggestionArray = suggestions.split(',');
+                        currentTitle = suggestionArray[0].trim();
+                        const suggestionList = suggestionArray.map(s => `• ${s.trim()}`).join('\n');
+                        titleSuggestionsOutput.textContent = suggestionList;
+                        titleSuggestionsOutput.classList.remove('hidden');
+                    } else {
+                        showError("Could not generate title suggestions.");
+                        titleSuggestionsOutput.classList.add('hidden');
+                    }
+                } catch (error) { showError(); }
+                finally {
+                    suggestTitleBtn.disabled = false;
+                    suggestTitleLoader.classList.add('hidden');
+                    suggestTitleBtnText.innerHTML = '✨ Suggest Title';
+                }
+             });
+            
+            function downloadFile(filename, content) {
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+                element.setAttribute('download', filename);
+                element.style.display = 'none';
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+            }
+
+            if(exportLyricsBtn) {
+                exportLyricsBtn.addEventListener('click', () => {
+                    if (currentLyrics) downloadFile(`${currentTitle.replace(/\s+/g, '_')}_lyrics.txt`, currentLyrics);
+                    else showError("No lyrics to export.");
+                });
+            }
+            if(exportSheetBtn){
+                 exportSheetBtn.addEventListener('click', () => {
+                     if (currentLyrics) {
+                        const songSheetContent = `Title: ${currentTitle}\nGenre: ${genreSelect.value}\nMood: ${moodSelect.value}\nTempo (BPM): ${currentTempo}\n\nChord Progression: ${currentChords}\n\n--- LYRICS ---\n${currentLyrics}`;
+                        downloadFile(`${currentTitle.replace(/\s+/g, '_')}_song_sheet.txt`, songSheetContent);
+                    } else {
+                        showError("No song data to export.");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
